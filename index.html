@@ -105,7 +105,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
       gap: 15px;
     }
     .movie-card {
@@ -230,6 +230,23 @@
   </div>
 
   <script>
+    function makePoster(title, accent) {
+      const safe = title.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0f172a"/>
+            <stop offset="100%" stop-color="${accent}"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="600" fill="url(#g)"/>
+        <rect x="24" y="24" width="352" height="552" rx="18" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+        <text x="200" y="285" text-anchor="middle" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="30" font-weight="800">${safe}</text>
+        <text x="200" y="330" text-anchor="middle" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="16" opacity="0.85">SHAFILM</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
     const titles = [
       {
         name: "Game of Thrones",
@@ -237,20 +254,9 @@
         sub: "ژێرنووس",
         rate: "9.2",
         year: "2011",
-        poster: "https://via.placeholder.com/300x450/161f33/f59e0b?text=Game+of+Thrones",
+        poster: makePoster("Game of Thrones", "#b45309"),
         desc: "زنجیرەیەکا فانتازیا و شەڕێ تەختێ ئاسنی ل سەر هەفت شانشینان.",
-        source1: "",      {
-        name: "Game of Thrones",
-        cat: "series",
-        sub: "ژێرنووس",
-        rate: "9.2",
-        year: "2011",
-        poster: "https://via.placeholder.com/300x450/161f33/f59e0b?text=Game+of+Thrones",
-        desc: "زنجیرەیەکا فانتازیا و شەڕێ تەختێ ئاسنی ل سەر هەفت شانشینان.",
-        source1: "https://archive.org/details/your-video",
-        trailer: "https://www.youtube.com/results?search_query=Game+of+Thrones+trailer",
-        infoUrl: "https://www.imdb.com/title/tt0944947/"
-      },
+        source1: "",
         trailer: "https://www.youtube.com/results?search_query=Game+of+Thrones+trailer",
         infoUrl: "https://www.imdb.com/title/tt0944947/"
       },
@@ -260,7 +266,7 @@
         sub: "HD",
         rate: "8.2",
         year: "2017",
-        poster: "https://via.placeholder.com/300x450/161f33/e50914?text=Money+Heist",
+        poster: makePoster("Money Heist", "#991b1b"),
         desc: "پلان و دزیا مەزن ل ئیسپانیا ب سەرکردایەتیا پرۆفیسۆری.",
         source1: "",
         trailer: "https://www.youtube.com/results?search_query=Money+Heist+trailer",
@@ -272,7 +278,7 @@
         sub: "FHD",
         rate: "6.3",
         year: "2014",
-        poster: "https://via.placeholder.com/300x450/161f33/f8fafc?text=Dracula+Untold",
+        poster: makePoster("Dracula Untold", "#334155"),
         desc: "فیلمەکێ ئاکشن و فانتازیا ل سەر چیرۆکا ڤلاد دڕاکۆلا.",
         source1: "",
         trailer: "https://www.youtube.com/results?search_query=Dracula+Untold+trailer",
@@ -284,7 +290,7 @@
         sub: "ژێرنووس",
         rate: "7.6",
         year: "2001",
-        poster: "https://via.placeholder.com/300x450/161f33/38bdf8?text=Harry+Potter",
+        poster: makePoster("Harry Potter", "#0369a1"),
         desc: "دەستپێکا سەرکێشیێن هاری پۆتەر ل قوتابخانەیا هۆگوارتس.",
         source1: "",
         trailer: "https://www.youtube.com/results?search_query=Harry+Potter+Sorcerers+Stone+trailer",
