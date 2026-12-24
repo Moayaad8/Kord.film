@@ -173,8 +173,8 @@
         title: "Big Buck Bunny (تاقیکرنەوە)",
         year: 2008,
         genre: "Action",
-        videoUrl: "
-        embedUrl: ""
+        videoUrl: "",
+        embedUrl: "https://www.youtube.com/embed/aqz-KE-bpKQ"
       },
       {
         id: "spider-man-2021",
@@ -182,35 +182,7 @@
         title: "Spider-Man",
         year: 2021,
         genre: "Action",
-        videoUrl: ""const movies = [
-  {
-    id: "big-buck-bunny",
-    type: "movie",
-    title: "Big Buck Bunny (تاقیکرنەوە)",
-    year: 2008,
-    genre: "Action",
-    videoUrl: "",
-    embedUrl: "https://www.youtube.com/embed/aqz-KE-bpKQ"
-  },
-  {
-    id: "spider-man-2021",
-    type: "movie",
-    title: "Spider-Man",
-    year: 2021,
-    genre: "Action",
-    videoUrl: "",
-    embedUrl: "https://www.youtube.com/embed/JfVOs4VSpmA"
-  },
-  {
-    id: "breaking-bad",
-    type: "series",
-    title: "Breaking Bad",
-    year: 2008,
-    genre: "Series",
-    videoUrl: "",
-    embedUrl: "https://www.youtube.com/embed/HhesaQXLuRY"
-  }
-];
+        videoUrl: "",
         embedUrl: "https://www.youtube.com/embed/JfVOs4VSpmA"
       },
       {
@@ -257,27 +229,43 @@
       `).join("");
     }
 
+    function renderEmbed(url) {
+      playerBox.innerHTML = `
+        <div class="video-wrap">
+          <iframe
+            src="${url}"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+      `;
+    }
+
     function openPlayer(movie) {
       modalTitle.textContent = `${movie.title} (${movie.year})`;
+
       if (movie.videoUrl) {
         playerBox.innerHTML = `
           <div class="video-wrap">
-            <video <video src="${movie.videoUrl}" controls playsinline preload="metadata" muted></video>
-          </div> 
-        `;
-      } else if (movie.embedUrl) {
-        playerBox.innerHTML = `
-          <div class="video-wrap">
-            <iframe
-              src="${movie.embedUrl}"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowfullscreen>
-            </iframe>
+            <video src="${movie.videoUrl}" controls playsinline preload="metadata" muted></video>
           </div>
         `;
+        const vid = playerBox.querySelector("video");
+        if (vid) {
+          vid.addEventListener("error", () => {
+            if (movie.embedUrl) {
+              renderEmbed(movie.embedUrl);
+            } else {
+              playerBox.innerHTML = `<div class="empty-msg">ڤیدیۆ نەهاتە لێدان (لینک یان هێڵ ڕێگری دکەت).</div>`;
+            }
+          }, { once: true });
+        }
+      } else if (movie.embedUrl) {
+        renderEmbed(movie.embedUrl);
       } else {
         playerBox.innerHTML = `<div class="empty-msg">لینکێ ڤیدیۆیێ بۆ ڤی بەرهەمی نەهاتییە دانان.</div>`;
       }
+
       modal.style.display = "block";
     }
 
