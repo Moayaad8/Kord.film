@@ -173,6 +173,19 @@
     }
     .play-btn { background: var(--accent); color: #fff; }
     .play-disabled { background: #334155; color: #cbd5e1; cursor: not-allowed; }
+
+    .copy-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: #1e293b;
+      color: #f8fafc;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--gold); }
   </style>
 </head>
 <body>
@@ -339,12 +352,36 @@
           ? `<a class="play-btn" href="${current.url}" target="_blank" rel="noopener">${current.actionText}</a>`
           : `<span class="play-disabled">لینکێ ڤێ سەرچاوەیێ هێشتا نەهاتیە دانان</span>`
         }
+
+        <button type="button" class="copy-btn" id="copyLinkBtn" data-url="${ok ? current.url : window.location.href}">
+          📋 کۆپیکرنا لینکێ
+        </button>
       `;
 
       document.getElementById("servers").addEventListener("click", (e) => {
         const btn = e.target.closest(".server-btn");
         if (!btn) return;
         renderModal(item, btn.dataset.key);
+      });
+
+      const copyBtn = document.getElementById("copyLinkBtn");
+      copyBtn.addEventListener("click", async () => {
+        const linkToCopy = copyBtn.dataset.url;
+        try {
+          await navigator.clipboard.writeText(linkToCopy);
+          copyBtn.textContent = "✅ لینک هاتە کۆپیکرن";
+        } catch {
+          const temp = document.createElement("textarea");
+          temp.value = linkToCopy;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          temp.remove();
+          copyBtn.textContent = "✅ لینک هاتە کۆپیکرن";
+        }
+        setTimeout(() => {
+          copyBtn.textContent = "📋 کۆپیکرنا لینکێ";
+        }, 1800);
       });
     }
 
