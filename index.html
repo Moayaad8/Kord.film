@@ -58,17 +58,84 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 16px;
     }
     .card {
       background: #111827;
       border: 1px solid #1e293b;
       border-radius: 12px;
-      padding: 14px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
-    .card h3 { margin: 0 0 6px; font-size: 17px; }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #f59e0b;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 18px; }
     .meta { color: #94a3b8; font-size: 13px; }
+    .watch-hint {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #f59e0b;
+    }
+
+    /* Modal */
+    #playerModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      padding: 16px;
+      z-index: 999;
+      overflow-y: auto;
+    }
+    .modal-box {
+      max-width: 820px;
+      margin: 32px auto;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .modal-title { margin: 0; font-size: 19px; color: #f59e0b; }
+    #closeModal {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      background: #ef4444;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #000;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .video-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .empty-msg {
+      padding: 24px;
+      text-align: center;
+      color: #94a3b8;
+    }
   </style>
 </head>
 <body>
@@ -88,40 +155,111 @@
     <div class="grid" id="grid"></div>
   </div>
 
+  <div id="playerModal" aria-hidden="true">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h2 class="modal-title" id="modalTitle">سەحکرن</h2>
+        <button id="closeModal" type="button">داخستن</button>
+      </div>
+      <div id="playerBox"></div>
+    </div>
+  </div>
+
   <script>
     const movies = [
-      { title: "Spider-Man", year: 2021, genre: "Action" },
-      { title: "Breaking Bad", year: 2008, genre: "Series" }
+      {
+        title: "Spider-Man",
+        year: 2021,
+        genre: "Action",
+        embedUrl: "https://www.youtube.com/embed/JfVOs4VSpmA"
+      },
+      {
+        title: "Breaking Bad",
+        year: 2008,
+        genre: "Series",
+        embedUrl: "https://www.youtube.com/embed/HhesaQXLuRY"
+      }
     ];
 
     const grid = document.getElementById("grid");
     const search = document.getElementById("search");
     const filters = document.getElementById("filters");
+    const modal = document.getElementById("playerModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const playerBox = document.getElementById("playerBox");
+    const closeModal = document.getElementById("closeModal");
+
     let activeGenre = "all";
+    let currentList = [];
 
     function render() {
       const q = search.value.trim().toLowerCase();
-      const list = movies.filter(m => {
+      currentList = movies.filter(m => {
         const matchGenre = activeGenre === "all" || m.genre === activeGenre;
         const matchText = !q || m.title.toLowerCase().includes(q);
         return matchGenre && matchText;
       });
 
-      grid.innerHTML = list.map(m => `
-        <div class="card">
+      if (!currentList.length) {
+        grid.innerHTML = `<div class="empty-msg">هیچ بەرهەمەک نەهاتە دیتن.</div>`;
+        return;
+      }
+
+      grid.innerHTML = currentList.map((m, i) => `
+        <div class="card" data-index="${i}">
           <h3>${m.title}</h3>
           <div class="meta">${m.genre} • ${m.year}</div>
+          <div class="watch-hint">دابگرە بۆ سەحکرنا ترێلەری</div>
         </div>
       `).join("");
     }
 
+    function openPlayer(movie) {
+      modalTitle.textContent = `${movie.title} (${movie.year})`;
+      if (movie.embedUrl) {
+        playerBox.innerHTML = `
+          <div class="video-wrap">
+            <iframe
+              src="${movie.embedUrl}"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen>
+            </iframe>
+          </div>
+        `;
+      } else {
+        playerBox.innerHTML = `<div class="empty-msg">ڤیدیۆ بۆ ڤی بەرهەمی نەهاتییە دانان.</div>`;
+      }
+      modal.style.display = "block";
+    }
+
+    function hidePlayer() {
+      modal.style.display = "none";
+      playerBox.innerHTML = "";
+    }
+
     search.addEventListener("input", render);
+
     filters.addEventListener("click", e => {
-      if (e.target.tagName !== "BUTTON") return;
-      activeGenre = e.target.dataset.genre;
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      activeGenre = btn.dataset.genre;
       filters.querySelectorAll("button").forEach(b => b.classList.remove("active"));
-      e.target.classList.add("active");
+      btn.classList.add("active");
       render();
+    });
+
+    grid.addEventListener("click", e => {
+      const card = e.target.closest(".card");
+      if (!card) return;
+      const idx = Number(card.dataset.index);
+      const movie = currentList[idx];
+      if (movie) openPlayer(movie);
+    });
+
+    closeModal.addEventListener("click", hidePlayer);
+
+    modal.addEventListener("click", e => {
+      if (e.target === modal) hidePlayer();
     });
 
     render();
