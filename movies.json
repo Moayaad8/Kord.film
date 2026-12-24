@@ -1,0 +1,42 @@
+[
+  {
+    "title": "فیلمێ ئێکێ",
+    "genre": "movie",
+    "genreLabel": "فیلم",
+    "rating": "8.0",
+    "year": "2025",
+    "poster": "",
+    "description": "وەسفەکا کورت یا فلمی و دەما وی.",
+    "trailer": "https://www.youtube.com"
+  },
+  {
+    "title": "درامایا شەڤێ",
+    "genre": "drama",
+    "genreLabel": "دراما",
+    "rating": "7.9",
+    "year": "2024",
+    "poster": "",
+    "description": "چیرۆکەکا هەستیار یا کەسەرێن سەرەکی.",
+    "trailer": ""
+  },
+  {
+    "title": "زنجیرەیا نوی",
+    "genre": "series",
+    "genreLabel": "زنجیرە",
+    "rating": "8.8",
+    "year": "2026",
+    "poster": "",
+    "description": "زنجیرەیەکا کوردی ب ئەلقەیێن بەردەست.",
+    "trailer": ""
+  },
+  {
+    "title": "Spider-Man",
+    "genre": "movie",
+    "genreLabel": "فیلم",
+    "rating": "7.4",
+    "year": "2002",
+    "poster": "",
+    "description": "گەنجەکێ ئاسایی پشتی گەستنا پێڤدەکەڤەکێ هێزێن سەیر بدەست دئینیت و دبیتە پارێزەرێ باژێری.",
+    "trailer": ""
+  }
+]
