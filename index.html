@@ -234,8 +234,8 @@
       if (movie.videoUrl) {
         playerBox.innerHTML = `
           <div class="video-wrap">
-            <video src="${movie.videoUrl}" controls playsinline autoplay></video>
-          </div>
+            <video <video src="${movie.videoUrl}" controls playsinline preload="metadata" muted></video>
+          </div> 
         `;
       } else if (movie.embedUrl) {
         playerBox.innerHTML = `
