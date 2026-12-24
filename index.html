@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سینەما نوی</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #090d14;
+      color: #f1f5f9;
+      padding: 24px 16px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 14px;
+    }
+    h1 { margin: 0; color: #f59e0b; font-size: 26px; }
+    .search {
+      width: 100%;
+      max-width: 320px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #111827;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      background: #111827;
+      color: #cbd5e1;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .btn.active {
+      background: #f59e0b;
+      color: #090d14;
+      border-color: #f59e0b;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .poster {
+      height: 150px;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+    .body { padding: 14px; }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #fbbf24;
+      margin-bottom: 6px;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 17px; }
+    .card p { margin: 0; font-size: 13px; color: #94a3b8; line-height: 1.5; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>سینەما نوی</h1>
+      <input id="searchInput" class="search" type="search" placeholder="ل ناڤ فلما بگەڕێ...">
+    </header>
+
+    <div class="filters">
+      <button class="btn active" data-genre="all">هەمی</button>
+      <button class="btn" data-genre="action">ئەکشن</button>
+      <button class="btn" data-genre="drama">دراما</button>
+      <button class="btn" data-genre="series">زنجیرە</button>
+    </div>
+
+    <section class="grid" id="movieGrid">
+      <article class="card" data-genre="action" data-title="فیلمێ ئێکێ">
+        <div class="poster">پۆستەر (لینکێ وێنەی دانی)</div>
+        <div class="body">
+          <div class="meta"><span>ئەکشن</span><span>★ 8.4</span></div>
+          <h2>فیلمێ ئێکێ</h2>
+          <p>کورتەیەکا خێرا ل سەر چیڕۆکا فیلمی و دەما وی.</p>
+        </div>
+      </article>
+      <article class="card" data-genre="drama" data-title="درامایا شەڤێ">
+        <div class="poster">پۆستەر (لینکێ وێنەی دانی)</div>
+        <div class="body">
+          <div class="meta"><span>دراما</span><span>★ 7.9</span></div>
+          <h2>درامایا شەڤێ</h2>
+          <p>فیلمەکێ هەستیار ب کورتەیا ئەکتەرێن سەرەکی.</p>
+        </div>
+      </article>
+      <article class="card" data-genre="series" data-title="زنجیرەیا نوی">
+        <div class="poster">پۆستەر (لینکێ وێنەی دانی)</div>
+        <div class="body">
+          <div class="meta"><span>زنجیرە</span><span>★ 8.8</span></div>
+          <h2>زنجیرەیا نوی</h2>
+          <p>هژمارا وەرزان و ئەڵقەیێن بەردەست.</p>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll('.btn');
+    const cards = document.querySelectorAll('.card');
+    const searchInput = document.getElementById('searchInput');
+    let activeGenre = 'all';
+
+    function filterMovies() {
+      const q = searchInput.value.trim().toLowerCase();
+      cards.forEach(card => {
+        const matchGenre = activeGenre === 'all' || card.dataset.genre === activeGenre;
+        const matchSearch = !q || card.dataset.title.toLowerCase().includes(q);
+        card.classList.toggle('hidden', !(matchGenre && matchSearch));
+      });
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeGenre = btn.dataset.genre;
+        filterMovies();
+      });
+    });
+
+    searchInput.addEventListener('input', filterMovies);
+  </script>
+</body>
+</html>
