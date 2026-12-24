@@ -3,153 +3,279 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>پۆرتالا یاریێن تۆپێ پێ</title>
+  <title>شەفیلم — فیلم و زنجیرێن کوردی</title>
   <style>
-    body { font-family: sans-serif; background: #0b1120; color: #f8fafc; margin: 0; padding: 20px; }
-    .wrap { max-width: 900px; margin: auto; }
-    .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-    .header h1 { margin: 0; font-size: 22px; }
-    .header p { margin: 4px 0 0; color: #94a3b8; font-size: 14px; }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-    .chip { background: #1e293b; color: #e2e8f0; border: 1px solid rgba(255,255,255,.1); padding: 8px 14px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 14px; }
-    .chip.active { background: #38bdf8; color: #0b1120; border-color: #38bdf8; }
+    :root {
+      --bg: #080b12;
+      --surface: #121826;
+      --card: #161f33;
+      --accent: #e50914;
+      --gold: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-    .card { background: #1e293b; border-radius: 14px; padding: 16px; cursor: pointer; border: 1px solid rgba(255,255,255,.06); }
-    .tag { display: inline-block; font-size: 12px; color: #38bdf8; margin-bottom: 8px; font-weight: 700; }
-    .card h3 { margin: 0 0 8px; }
-    .card p { margin: 0 0 14px; color: #cbd5e1; font-size: 14px; }
-    .btn { display: inline-block; padding: 9px 14px; border-radius: 10px; background: #38bdf8; color: #0b1120; text-decoration: none; font-weight: 700; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(8, 11, 18, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      padding: 12px 16px;
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .logo { font-size: 22px; font-weight: 900; color: var(--accent); letter-spacing: .5px; }
+    .logo span { color: var(--text); }
+    .search { flex: 1; min-width: 210px; max-width: 340px; }
+    .search input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
 
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.75); padding: 20px; }
-    .box { background: #0f172a; max-width: 480px; margin: 12vh auto; padding: 20px; border-radius: 16px; position: relative; }
-    .close { position: absolute; top: 12px; left: 14px; background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; }
+    .container { max-width: 1120px; margin: 18px auto 0; padding: 0 16px; }
+
+    .hero {
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 18px;
+      background: linear-gradient(90deg, rgba(8,11,18,.95) 35%, rgba(229,9,20,.22)), var(--surface);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 24px; }
+    .hero p { margin: 0 0 14px; color: #cbd5e1; max-width: 560px; font-size: 14px; line-height: 1.6; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab {
+      background: var(--surface);
+      color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,.1);
+      padding: 8px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 15px;
+    }
+    .movie-card {
+      background: var(--card);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,.06);
+      transition: transform .2s;
+    }
+    .movie-card:hover { transform: translateY(-4px); }
+    .poster { position: relative; aspect-ratio: 2 / 3; background: #1e293b; }
+    .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sub-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 5px;
+    }
+    .rate-badge {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: rgba(0,0,0,.78);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 5px;
+    }
+    .info { padding: 10px; }
+    .info h3 { margin: 0 0 4px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .info small { color: var(--muted); font-size: 12px; }
+
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.84); padding: 18px; z-index: 60; overflow-y: auto; }
+    .modal-box { background: #111827; max-width: 560px; margin: 7vh auto; border-radius: 16px; padding: 20px; position: relative; border: 1px solid rgba(255,255,255,.1); }
+    .close { position: absolute; top: 12px; left: 14px; background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; }
+    .play-btn {
+      display: block;
+      text-align: center;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 800;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="header">
-      <div>
-        <h1>پۆرتالا یاریێن تۆپێ پێ</h1>
-        <p>خشتە، زانیاری و لینکێن فەرمی یێن یارییان</p>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="logo">شە<span>فیلم</span></div>
+      <div class="search">
+        <input type="text" id="q" placeholder="ل فیلم، زنجیرە یان ئەکتەری بگەڕێ..." />
       </div>
-    </header>
+    </div>
+  </header>
 
-    <div class="filters" id="filters">
-      <button class="chip active" data-group="all">هەمی</button>
-      <button class="chip" data-group="madrid">Real Madrid</button>
-      <button class="chip" data-group="local">خۆجێی</button>
-      <button class="chip" data-group="europe">ئەوروپا</button>
+  <main class="container">
+    <section class="hero">
+      <h1>نوێترین فیلم و زنجیرە</h1>
+      <p>پۆستەر، هەلسەنگاندن، ژێرنووس و لینکێن تەماشاکرنێ ب شێوازەکێ ڕێکخستی بۆ مۆبایلێ.</p>
+    </section>
+
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-cat="all">هەمی</button>
+      <button class="tab" data-cat="movie">فیلم</button>
+      <button class="tab" data-cat="series">زنجیرە</button>
+      <button class="tab" data-cat="action">ئاکشن</button>
     </div>
 
     <div class="grid" id="grid"></div>
-  </div>
+  </main>
 
   <div class="modal" id="modal">
-    <div class="box">
+    <div class="modal-box">
       <button class="close" id="closeModal">&times;</button>
-      <div id="playerBox"></div>
+      <div id="modalBody"></div>
     </div>
   </div>
 
   <script>
-    const matches = [
+    const titles = [
       {
-        group: "madrid",
-        label: "Real Madrid",
-        name: "Real Madrid — یارییا داهاتی",
-        desc: "La Liga / Champions League — خشتە و زانیاریێن یاریێ.",
-        watchUrl: "https://www.realmadrid.com/",
-        note: "لینکێ پەڕەیێ فەرمی یان پەخشێ بەردەست ل ڤێرێ دانی."
+        name: "Game of Thrones",
+        cat: "series",
+        sub: "ژێرنووس",
+        rate: "9.2",
+        year: "2011",
+        poster: "https://via.placeholder.com/300x450/161f33/f59e0b?text=Game+of+Thrones",
+        desc: "زنجیرەیەکا فانتازیا و شەڕێ تەختێ ئاسنی ل سەر هەفت شانشینان.",
+        watchUrl: "https://example.com/"
       },
       {
-        group: "local",
-        label: "خۆجێی",
-        name: "یانەیا زاخو",
-        desc: "یاریێن خۆجێی، ئەنجام و پەڕەیێ فەرمی.",
-        watchUrl: "https://www.fifa.com/",
-        note: "دشێی ل ڤێرێ دەمێ یارییا داهاتی یا زاخو و لینکێ فەرمی دانی."
+        name: "La Casa de Papel",
+        cat: "series",
+        sub: "HD",
+        rate: "8.2",
+        year: "2017",
+        poster: "https://via.placeholder.com/300x450/161f33/e50914?text=Money+Heist",
+        desc: "پلان و دزیا مەزن ل ئیسپانیا ب سەرکردایەتیا پرۆفیسۆری.",
+        watchUrl: "https://example.com/"
       },
       {
-        group: "europe",
-        label: "ئەوروپا",
-        name: "UEFA Champions League",
-        desc: "شەڤێن ئەوروپا، ئەنجام و پەڕەیێ فەرمی یێ خولێ.",
-        watchUrl: "https://www.uefa.com/uefachampionsleague/",
-        note: "دشێی هەر حەفتییەکێ ناڤ و دەمێ یاریێ بگۆڕی."
+        name: "Dracula Untold",
+        cat: "action",
+        sub: "FHD",
+        rate: "6.3",
+        year: "2014",
+        poster: "https://via.placeholder.com/300x450/161f33/f8fafc?text=Dracula+Untold",
+        desc: "فیلمەکێ ئاکشن و فانتازیا ل سەر چیرۆکا ڤلاد دڕاکۆلا.",
+        watchUrl: "https://example.com/"
       },
       {
-        group: "madrid",
-        label: "Real Madrid",
-        name: "La Liga",
-        desc: "ڕێزبەندی و یارییێن خولا ئیسپانیا.",
-        watchUrl: "https://www.laliga.com/",
-        note: "ل سەر مۆبایلێ ب سانی د مۆدالێ دا ڤەدبیت."
+        name: "Harry Potter",
+        cat: "movie",
+        sub: "ژێرنووس",
+        rate: "7.6",
+        year: "2001",
+        poster: "https://via.placeholder.com/300x450/161f33/38bdf8?text=Harry+Potter",
+        desc: "دەستپێکا سەرکێشیێن هاری پۆتەر ل قوتابخانەیا هۆگوارتس.",
+        watchUrl: "https://example.com/"
       }
     ];
 
     const grid = document.getElementById("grid");
-    const filters = document.getElementById("filters");
+    const tabs = document.getElementById("tabs");
+    const q = document.getElementById("q");
     const modal = document.getElementById("modal");
-    const playerBox = document.getElementById("playerBox");
+    const modalBody = document.getElementById("modalBody");
     const closeModal = document.getElementById("closeModal");
-    let currentGroup = "all";
+    let activeCat = "all";
 
-    function renderGrid() {
-      const list = currentGroup === "all"
-        ? matches
-        : matches.filter((m) => m.group === currentGroup);
+    function render() {
+      const text = q.value.trim().toLowerCase();
+      const list = titles.filter(t => {
+        const okCat = activeCat === "all" || t.cat === activeCat;
+        const okText = t.name.toLowerCase().includes(text) || t.desc.toLowerCase().includes(text);
+        return okCat && okText;
+      });
 
-      grid.innerHTML = list.map((m) => {
-        const realIndex = matches.indexOf(m);
+      grid.innerHTML = list.length ? list.map(t => {
+        const idx = titles.indexOf(t);
         return `
-          <div class="card" data-index="${realIndex}">
-            <span class="tag">${m.label}</span>
-            <h3>${m.name}</h3>
-            <p>${m.desc}</p>
-            <a class="btn" href="${m.watchUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">تەماشا بکە</a>
+          <div class="movie-card" data-idx="${idx}">
+            <div class="poster">
+              <img src="${t.poster}" alt="${t.name}" loading="lazy" />
+              <span class="sub-badge">${t.sub}</span>
+              <span class="rate-badge">★ ${t.rate}</span>
+            </div>
+            <div class="info">
+              <h3>${t.name}</h3>
+              <small>${t.year}</small>
+            </div>
           </div>
         `;
-      }).join("");
+      }).join("") : `<p style="color:#94a3b8;grid-column:1/-1;text-align:center;">چ فیلم یان زنجیرە نەهاتنە دیتن.</p>`;
     }
 
-    function openMatch(match) {
-      playerBox.innerHTML = `
-        <span class="tag">${match.label}</span>
-        <h2>${match.name}</h2>
-        <p>${match.desc}</p>
-        <p style="color:#94a3b8;font-size:14px;">${match.note}</p>
-        <a class="btn" href="${match.watchUrl}" target="_blank" rel="noopener">ڤەکرنا لینکێ</a>
-      `;
-      modal.style.display = "block";
-    }
-
-    function hideMatch() {
-      modal.style.display = "none";
-      playerBox.innerHTML = "";
-    }
-
-    filters.addEventListener("click", (e) => {
-      const btn = e.target.closest(".chip");
+    tabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab");
       if (!btn) return;
-      currentGroup = btn.dataset.group;
-      filters.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+      activeCat = btn.dataset.cat;
+      tabs.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      renderGrid();
+      render();
     });
+
+    q.addEventListener("input", render);
 
     grid.addEventListener("click", (e) => {
-      const card = e.target.closest(".card");
+      const card = e.target.closest(".movie-card");
       if (!card) return;
-      openMatch(matches[Number(card.dataset.index)]);
+      const t = titles[Number(card.dataset.idx)];
+      modalBody.innerHTML = `
+        <h2 style="margin:0 0 8px;">${t.name}</h2>
+        <p style="margin:0 0 10px;color:#94a3b8;font-size:13px;">${t.year} • ★ ${t.rate} • ${t.sub}</p>
+        <p style="margin:0;color:#e2e8f0;line-height:1.7;font-size:14px;">${t.desc}</p>
+        <a class="play-btn" href="${t.watchUrl}" target="_blank" rel="noopener">▶ تەماشاکرن</a>
+      `;
+      modal.style.display = "block";
     });
 
-    closeModal.addEventListener("click", hideMatch);
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) hideMatch();
-    });
+    closeModal.addEventListener("click", () => modal.style.display = "none");
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.style.display = "none"; });
 
-    renderGrid();
+    render();
   </script>
 </body>
 </html>
